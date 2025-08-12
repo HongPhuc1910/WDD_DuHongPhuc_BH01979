@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-layout">
+        <div class="login-image">
+            <img src="image/login_hero.jpg" alt="Login Hero Image">
+        </div>
+        <div class="login-form">
+            <h2 class="form-title">Login</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email">
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password">
+                </div>
+                <div class="form-options">
+                    <label>
+                        <input type="checkbox" name="remember"> Remember me
+                    </label>
+                    <a href="#">Forgot Password</a>
+                </div>
+                <button type="submit" class="submit-btn">Login</button>
+            </form>
+            <div class="link-text">
+                Don't have an account? <a href="register.html">Register here</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                alert('Bạn chưa nhập đủ thông tin. Vui lòng nhập email và mật khẩu.');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users')) || {};
+            const user = users[email];
+
+            if (!user) {
+                alert('Lỗi: Email không tồn tại.');
+                return;
+            }
+
+            if (user.password !== password) {
+                alert('Lỗi: Mật khẩu không đúng.');
+                return;
+            }
+
+            alert('Đăng nhập thành công!');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

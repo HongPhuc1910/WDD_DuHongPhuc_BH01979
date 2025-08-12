@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HP Shop - Giỏ hàng</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="cart-page">
+
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">HP Shop</div>
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <div class="dropdown">
+                    <a href="#">List <i class="fas fa-caret-down"></i></a>
+                    <div class="dropdown-content">
+                        <a href="#">iPhone</a>
+                        <a href="#">Samsung</a>
+                        <a href="#">Xiaomi</a>
+                        <a href="#">Oppo</a>
+                    </div>
+                </div>
+                <a href="#"><i class="fas fa-search"></i> Search</a>
+                <a href="contact_us.html">Contact Us</a>
+            </nav>
+            <div class="header-icons">
+                <a href="profile.html" class="icon-link"><i class="fas fa-user-circle"></i> Profile</a>
+                <a href="cart.html" class="icon-link active"><i class="fas fa-shopping-cart"></i> Shopping Cart</a>
+                <a href="login.html" class="icon-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container cart-container">
+            <h2>Giỏ hàng của bạn</h2>
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Giá</th>
+                        <th>Số lượng</th>
+                        <th>Tổng cộng</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="cart-items-body">
+                    </tbody>
+            </table>
+            <div class="cart-total-section">
+                <p class="cart-total-text">Tổng thanh toán:</p>
+                <p id="cart-grand-total" class="cart-total-price">0 VNĐ</p>
+                <button class="btn-checkout">Thanh toán</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>Địa chỉ: 123 Đường ABC, Quận XYZ, Thành phố Hà Nội</p>
+            <p>Số điện thoại liên hệ: 0912-345-678</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cartItemsBody = document.getElementById('cart-items-body');
+            const cartGrandTotal = document.getElementById('cart-grand-total');
+
+            function renderCart() {
+                const cart = JSON.parse(localStorage.getItem('cart')) || [];
+                cartItemsBody.innerHTML = '';
+                let grandTotal = 0;
+
+                cart.forEach(item => {
+                    const subtotal = item.price * item.quantity;
+                    grandTotal += subtotal;
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <div class="cart-item-info">
+                                <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                                <span class="cart-item-name">${item.name}</span>
+                            </div>
+                        </td>
+                        <td>${item.price.toLocaleString('vi-VN')} VNĐ</td>
+                        <td>
+                            <div class="quantity-control">
+                                <input type="number" value="${item.quantity}" min="1" data-id="${item.id}">
+                            </div>
+                        </td>
+                        <td>${subtotal.toLocaleString('vi-VN')} VNĐ</td>
+                        <td>
+                            <button class="btn-remove" data-id="${item.id}">Xóa</button>
+                        </td>
+                    `;
+                    cartItemsBody.appendChild(row);
+                });
+
+                cartGrandTotal.textContent = grandTotal.toLocaleString('vi-VN') + ' VNĐ';
+                attachEventListeners();
+            }
+
+            function attachEventListeners() {
+                // Event listener cho nút xóa sản phẩm
+                const removeButtons = document.querySelectorAll('.btn-remove');
+                removeButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const productId = e.target.dataset.id;
+                        let cart = JSON.parse(localStorage.getItem('cart'));
+                        cart = cart.filter(item => item.id !== productId);
+                        localStorage.setItem('cart', JSON.stringify(cart));
+                        renderCart();
+                    });
+                });
+
+                // Event listener cho thay đổi số lượng
+                const quantityInputs = document.querySelectorAll('.quantity-control input');
+                quantityInputs.forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        const productId = e.target.dataset.id;
+                        const newQuantity = parseInt(e.target.value);
+                        let cart = JSON.parse(localStorage.getItem('cart'));
+                        const productIndex = cart.findIndex(item => item.id === productId);
+                        if (productIndex > -1 && newQuantity > 0) {
+                            cart[productIndex].quantity = newQuantity;
+                            localStorage.setItem('cart', JSON.stringify(cart));
+                            renderCart();
+                        } else if (newQuantity <= 0) {
+                             // Tùy chọn: xóa sản phẩm nếu số lượng về 0
+                             let confirmed = confirm("Bạn có muốn xóa sản phẩm này khỏi giỏ hàng không?");
+                             if(confirmed) {
+                                cart = cart.filter(item => item.id !== productId);
+                                localStorage.setItem('cart', JSON.stringify(cart));
+                                renderCart();
+                             } else {
+                                e.target.value = 1; // Đặt lại số lượng về 1 nếu hủy
+                             }
+                        }
+                    });
+                });
+            }
+            renderCart();
+        });
+    </script>
+</body>
+</html>
